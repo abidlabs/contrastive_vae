@@ -21,6 +21,7 @@ def shuffle_weights(model, weights=None):
     model.set_weights(weights)
 
 def resize_and_crop(img, size=(100,100), crop_type='middle'):
+    resample = getattr(Image, 'Resampling', Image).LANCZOS
     # If height is higher we resize vertically, if not we resize horizontally
     # Get current and desired ratio for the images
     img_ratio = img.size[0] / float(img.size[1])
@@ -31,16 +32,13 @@ def resize_and_crop(img, size=(100,100), crop_type='middle'):
         img = img.resize((
             size[0],
             int(round(size[0] * img.size[1] / img.size[0]))),
-            Image.ANTIALIAS)
+            resample)
         # Crop in the top, middle or bottom
         if crop_type == 'top':
             box = (0, 0, img.size[0], size[1])
         elif crop_type == 'middle':
-            box = (
-                0,
-                int(round((img.size[1] - size[1]) / 2)),
-                img.size[0],
-                int(round((img.size[1] + size[1]) / 2)))
+            top = (img.size[1] - size[1]) // 2
+            box = (0, top, img.size[0], top + size[1])
         elif crop_type == 'bottom':
             box = (0, img.size[1] - size[1], img.size[0], img.size[1])
         else:
@@ -50,16 +48,13 @@ def resize_and_crop(img, size=(100,100), crop_type='middle'):
         img = img.resize((
             int(round(size[1] * img.size[0] / img.size[1])),
             size[1]),
-            Image.ANTIALIAS)
+            resample)
         # Crop in the top, middle or bottom
         if crop_type == 'top':
             box = (0, 0, size[0], img.size[1])
         elif crop_type == 'middle':
-            box = (
-                int(round((img.size[0] - size[0]) / 2)),
-                0,
-                int(round((img.size[0] + size[0]) / 2)),
-                img.size[1])
+            left = (img.size[0] - size[0]) // 2
+            box = (left, 0, left + size[0], img.size[1])
         elif crop_type == 'bottom':
             box = (
                 img.size[0] - size[0],
@@ -73,6 +68,6 @@ def resize_and_crop(img, size=(100,100), crop_type='middle'):
         img = img.resize((
             size[0],
             size[1]),
-            Image.ANTIALIAS)
+            resample)
     # If the scale is the same, we do not need to crop
     return img

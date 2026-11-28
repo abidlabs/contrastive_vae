@@ -238,7 +238,7 @@ def contrastive_vae(input_dim=4, intermediate_dim=12, latent_dim=2, beta=1, dise
     if disentangle:
         cvae_loss = K.mean(reconstruction_loss) + beta*K.mean(kl_loss) + gamma * K.mean(tc_loss) + K.mean(discriminator_loss)
     else:
-        cvae_loss = K.mean(reconstruction_loss) + K.mean(kl_loss)
+        cvae_loss = K.mean(reconstruction_loss) + beta * K.mean(kl_loss)
 
     cvae.add_loss(cvae_loss)
     cvae.compile(optimizer='adam')
